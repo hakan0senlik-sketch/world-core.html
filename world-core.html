@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Dünya</title>
+  <style>
+    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000}
+  </style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js"></script>
+<script>
+  // Scene
+  const scene = new THREE.Scene();
+
+  // Camera
+  const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 100);
+  camera.position.z = 3;
+
+  // Renderer
+  const renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setClearColor(0x000000);
+  document.body.appendChild(renderer.domElement);
+
+  // Lights
+  const light = new THREE.DirectionalLight(0xffffff, 1);
+  light.position.set(5,3,5);
+  scene.add(light);
+  scene.add(new THREE.AmbientLight(0x404040));
+
+  // Earth
+  const texture = new THREE.TextureLoader().load(
+    "https://threejs.org/examples/textures/land_ocean_ice_cloud_2048.jpg"
+  );
+  const earth = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 64, 64),
+    new THREE.MeshStandardMaterial({ map: texture })
+  );
+  scene.add(earth);
+
+  // Touch rotate
+  let touching=false, lastX=0;
+  renderer.domElement.addEventListener("touchstart",e=>{
+    touching=true; lastX=e.touches[0].clientX;
+  });
+  renderer.domElement.addEventListener("touchmove",e=>{
+    if(!touching) return;
+    const x=e.touches[0].clientX;
+    earth.rotation.y+=(x-lastX)*0.005;
+    lastX=x;
+  });
+  renderer.domElement.addEventListener("touchend",()=>touching=false);
+
+  // Animate
+  function animate(){
+    requestAnimationFrame(animate);
+    earth.rotation.y += 0.0003;
+    renderer.render(scene,camera);
+  }
+  animate();
+
+  // Resize
+  addEventListener("resize",()=>{
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
+</script>
+</body>
+</html>
